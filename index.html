@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>减脂增肌</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="减脂增肌">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{--bg:#0f0f0f;--card:#1a1a1a;--border:#2a2a2a;--text:#e0e0e0;--muted:#888;--accent:#4ade80;--accent2:#60a5fa;--accent3:#f59e0b;--rest:#6b7280;--protein:#f87171;--carb:#fbbf24;--fat:#a78bfa;--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);height:100%;display:flex;flex-direction:column;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+.header{padding:0 12px 0;padding-top:80px;flex-shrink:0}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.header h1{font-size:1.1rem;letter-spacing:.02em;white-space:nowrap}
+.header .sub{font-size:.65rem;color:var(--muted)}
+.date-badge{font-size:.7rem;color:var(--accent);background:rgba(74,222,128,.1);padding:4px 10px;border-radius:12px;white-space:nowrap;font-weight:600}
+.settings-btn{background:none;border:none;color:var(--muted);font-size:1.1rem;padding:4px 8px;cursor:pointer}
+.cal-strip{display:flex;gap:4px;padding:14px 12px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex-shrink:0}
+.cal-strip::-webkit-scrollbar{display:none}
+.cal-day{flex:0 0 44px;text-align:center;padding:6px 2px;border-radius:8px;font-size:.6rem;color:var(--muted);background:var(--card);border:1px solid var(--border);transition:all .15s}
+.cal-day:active{transform:scale(.95)}
+.cal-day .cd-date{font-size:.7rem;font-weight:700;display:block}
+.cal-day .cd-cycle{font-size:.55rem;margin-top:1px}
+.cal-day.today{border-color:var(--accent);color:var(--accent)}
+.cal-day.active{background:var(--accent);border-color:var(--accent);color:#000}
+.cal-day.active .cd-cycle{color:rgba(0,0,0,.7)}
+.tabs-wrap{flex-shrink:0;padding:4px 12px 8px}
+.tabs{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-width:44px;padding:7px 6px;background:var(--card);border:1px solid var(--border);border-radius:8px;text-align:center;color:var(--muted);font-size:.66rem;white-space:nowrap;transition:all .2s}
+.tab:active{transform:scale(.96)}
+.tab .day{display:block;font-weight:700;font-size:.62rem;margin-bottom:1px}
+.tab .label{display:block;font-size:.62rem}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#000}
+.tab.rest{opacity:.55}
+.tab.rest.active{background:var(--rest);border-color:var(--rest);opacity:1}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 16px}
+.panel{display:none}
+.panel.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateX(4px)}to{opacity:1;transform:translateX(0)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px}
+.card h3{font-size:.82rem;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot.strength{background:var(--accent2)}.dot.hiit{background:var(--accent3)}.dot.rest{background:var(--rest)}.dot.leg{background:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.75rem}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:.66rem;padding:3px 6px 5px;border-bottom:1px solid var(--border)}
+td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top;font-size:.74rem}
+tr:last-child td{border-bottom:none}
+td:first-child,th:first-child{white-space:nowrap}
+td:last-child{color:var(--muted);font-size:.68rem}
+.macro-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.macro{font-size:.64rem;padding:2px 6px;border-radius:4px;font-weight:600}
+.macro.p{background:rgba(248,113,113,.15);color:var(--protein)}.macro.c{background:rgba(251,191,36,.15);color:var(--carb)}.macro.f{background:rgba(167,139,250,.15);color:var(--fat)}
+.meal-item{font-size:.74rem}
+.meal-time{color:var(--muted);font-size:.66rem}
+.tip{background:rgba(255,255,255,.03);border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.72rem;color:var(--muted);margin-top:10px}
+.tip strong{color:var(--text)}
+.kcal-badge{margin-left:auto;font-size:.64rem;color:var(--muted);font-weight:400}
+.hiit-list{list-style:none;font-size:.74rem}
+.hiit-list li{padding:3px 0;display:flex;gap:8px;align-items:baseline}
+.hiit-list .num{color:var(--accent3);font-weight:700;min-width:14px;text-align:center}
+.recipe-chip{display:inline-block;font-size:.6rem;background:rgba(96,165,250,.12);color:var(--accent2);padding:1px 6px;border-radius:3px;margin-left:4px;vertical-align:middle;cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;justify-content:center;align-items:flex-end}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px 16px 0 0;width:100%;max-width:500px;max-height:80vh;overflow-y:auto;padding:20px 18px calc(20px+var(--safe-bottom));animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h2{font-size:1rem;margin-bottom:4px}
+.modal .modal-time{font-size:.7rem;color:var(--muted);margin-bottom:14px}
+.modal h4{font-size:.72rem;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.modal .ingredient-list{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.modal .ing-tag{font-size:.68rem;background:rgba(255,255,255,.06);padding:3px 8px;border-radius:4px}
+.modal ol{padding-left:18px;font-size:.74rem;line-height:1.8;color:var(--text)}
+.modal .recipe-tip{font-size:.7rem;color:var(--accent);margin-top:12px;padding:10px;background:rgba(74,222,128,.06);border-radius:8px}
+.modal-close{position:sticky;top:0;float:right;background:rgba(255,255,255,.1);border:none;color:var(--text);width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;z-index:2}
+.settings-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;justify-content:center;align-items:center}
+.settings-modal.show{display:flex}
+.settings-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;width:90%;max-width:340px;animation:slideUp .25s ease}
+.settings-card h2{font-size:.95rem;margin-bottom:14px}
+.settings-card label{font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px}
+.settings-card input[type="date"]{width:100%;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.85rem;font-family:inherit;margin-bottom:14px}
+.settings-card .btn-row{display:flex;gap:8px}
+.btn{flex:1;padding:10px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;border:none}
+.btn.primary{background:var(--accent);color:#000}
+.btn.secondary{background:rgba(255,255,255,.08);color:var(--text)}
+.bottom-bar{flex-shrink:0;display:flex;border-top:1px solid var(--border);background:var(--bg);padding-bottom:var(--safe-bottom)}
+.bottom-btn{flex:1;padding:10px 4px 8px;text-align:center;font-size:.62rem;color:var(--muted);transition:color .15s;background:none;border:none;font-family:inherit;cursor:pointer}
+.bottom-btn:active{color:var(--accent)}
+.bottom-btn .bb-icon{font-size:1.1rem;display:block;margin-bottom:2px}
+.bottom-btn.active{color:var(--accent)}
+@media(min-width:600px){.bottom-bar{display:none}.content{padding:16px}.header{padding-top:32px}body{max-width:800px;margin:0 auto}.cal-strip{justify-content:center}}@media(display-mode:standalone){.header{padding-top:94px!important}}
+
+.chk{cursor:pointer;font-size:1rem;line-height:1;color:var(--muted);transition:color .15s;display:inline-block;min-width:20px;text-align:center;user-select:none}
+.chk.done{color:var(--accent)}
+.chk-col{width:24px;padding:5px 2px!important;text-align:center}
+.progress-bar{height:3px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s;width:0}
+</style></head><body>
+<div class="header"><div class="header-row"><div><h1>减脂增肌 · 7日循环</h1><p class="sub">185cm / 85kg · 徒手+哑铃</p><div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div></div><div style="display:flex;align-items:center;gap:6px"><span class="date-badge" id="dateBadge"></span><button class="settings-btn" onclick="openSettings()" title="设置起始日期">⚙</button></div></div></div>
+<div class="cal-strip" id="calStrip"></div>
+<div class="tabs-wrap"><div class="tabs" id="tabs">
+<div class="tab active" data-day="1"><span class="day">D1</span><span class="label">上肢</span></div>
+<div class="tab" data-day="2"><span class="day">D2</span><span class="label">下肢</span></div>
+<div class="tab rest" data-day="3"><span class="day">D3</span><span class="label">有氧</span></div>
+<div class="tab" data-day="4"><span class="day">D4</span><span class="label">上肢</span></div>
+<div class="tab" data-day="5"><span class="day">D5</span><span class="label">下肢</span></div>
+<div class="tab" data-day="6"><span class="day">D6</span><span class="label">HIIT</span></div>
+<div class="tab rest" data-day="7"><span class="day">D7</span><span class="label">休息</span></div>
+</div></div>
+<div class="content" id="content">
+
+<!-- Day 1 -->
+<div class="panel active" data-day="1">
+<div class="card" data-card="training"><h3><span class="dot strength"></span>上肢力量<span class="kcal-badge">~50min</span></h3>
+<table>
+<tr><th>动作</th><th>组×次</th><th>要点</th></tr>
+<tr><td>宽距俯卧撑</td><td>4×12-15</td><td>胸肌，力竭换跪姿</td></tr>
+<tr><td>钻石俯卧撑</td><td>3×8-12</td><td>拇指食指拼菱形，三头</td></tr>
+<tr><td>哑铃俯身划船</td><td>4×12/侧</td><td>练背</td></tr>
+<tr><td>哑铃推举</td><td>4×10-12</td><td>坐姿/站立，练肩</td></tr>
+<tr><td>哑铃弯举</td><td>3×12</td><td>慢放3秒，二头</td></tr>
+<tr><td>凳上臂屈伸</td><td>3×力竭</td><td>椅子边缘，三头</td></tr>
+<tr><td>反向划船</td><td>3×8-10</td><td>桌下/杠铃架拉起</td></tr>
+</table>
+<div class="tip"><strong>收尾：</strong>慢跑/跳绳 15min（心率130-140）</div></div>
+<div class="card" data-card="diet"><h3>🍽 三餐</h3>
+<p class="meal-time">🍳 早餐 ~500kcal</p>
+<p class="meal-item">燕麦50g（热水冲泡）+ <span class="recipe-chip" data-recipe="boiled-egg">水煮蛋</span>×3（1蛋黄3蛋白）+ 纯牛奶250ml + 小番茄</p>
+<p class="meal-time" style="margin-top:8px">🍚 午餐 ~650kcal</p>
+<p class="meal-item">米饭150g + <span class="recipe-chip" data-recipe="chicken-breast">盐水鸡胸肉</span>150g + <span class="recipe-chip" data-recipe="stir-fry-veg">炒青菜</span>200g</p>
+<p class="meal-time" style="margin-top:8px">🍌 加餐 ~250kcal</p>
+<p class="meal-item">无糖酸奶200g + 香蕉1根</p>
+<p class="meal-time" style="margin-top:8px">🥗 晚餐 ~550kcal</p>
+<p class="meal-item">红薯150g（蒸30分钟）+ <span class="recipe-chip" data-recipe="shrimp-broccoli">虾仁西兰花</span>（虾仁150g+西兰花200g，一锅焯水淋生抽醋）</p>
+</div></div>
+
+<!-- Day 2 -->
+<div class="panel" data-day="2">
+<div class="card" data-card="training"><h3><span class="dot leg"></span>下肢+核心<span class="kcal-badge">~55min</span></h3>
+<table>
+<tr><th>动作</th><th>组×次</th><th>要点</th></tr>
+<tr><td>保加利亚分腿蹲</td><td>4×10/侧</td><td>后脚搭椅子，大腿平行</td></tr>
+<tr><td>高脚杯深蹲</td><td>4×15</td><td>哑铃抱胸前，蹲平</td></tr>
+<tr><td>罗马尼亚硬拉</td><td>4×12</td><td>哑铃/杠铃，腘绳+臀</td></tr>
+<tr><td>弓步行走</td><td>3×20步</td><td>可持哑铃</td></tr>
+<tr><td>单腿提踵</td><td>3×20/侧</td><td>台阶边缘</td></tr>
+<tr><td>平板支撑</td><td>3×50秒</td><td>核心抗旋转</td></tr>
+<tr><td>悬垂/仰卧举腿</td><td>3×12-15</td><td>下腹，慢放</td></tr>
+</table></div>
+<div class="card" data-card="diet"><h3>🍽 三餐</h3>
+<p class="meal-time">🍳 早餐 ~500kcal</p>
+<p class="meal-item">全麦面包2片 + <span class="recipe-chip" data-recipe="boiled-egg">水煮蛋</span>×3（1蛋黄3蛋白）+ 无糖豆浆250ml</p>
+<p class="meal-time" style="margin-top:8px">🍚 午餐 ~650kcal</p>
+<p class="meal-item">杂粮饭150g + <span class="recipe-chip" data-recipe="beef-stir-fry">少油快炒牛肉</span>120g + <span class="recipe-chip" data-recipe="boiled-spinach">水煮菠菜</span>200g</p>
+<p class="meal-time" style="margin-top:8px">🍌 加餐 ~250kcal</p>
+<p class="meal-item">无糖酸奶200g + 香蕉1根</p>
+<p class="meal-time" style="margin-top:8px">🥗 晚餐 ~550kcal</p>
+<p class="meal-item">杂粮饭100g + <span class="recipe-chip" data-recipe="steamed-drumstick">蒸鸡腿</span>1个（去皮）+ <span class="recipe-chip" data-recipe="lettuce-salad">凉拌生菜</span>200g</p>
+</div></div>
+
+<!-- Day 3 -->
+<div class="panel" data-day="3">
+<div class="card" data-card="training"><h3><span class="dot rest"></span>休息 / 低强度有氧</h3>
+<table>
+<tr><td style="color:var(--text)">A</td><td>快走 45-60min</td><td>心率 120-130</td></tr>
+<tr><td style="color:var(--text)">B</td><td>跳绳 30min</td><td>轻松节奏</td></tr>
+<tr><td style="color:var(--text)">C</td><td>完全休息</td><td>前两日太酸就选这个</td></tr>
+</table>
+<div class="tip"><strong>别空腹有氧。</strong>早起有氧前至少吃一根香蕉。</div></div>
+<div class="card" data-card="diet"><h3>🍽 三餐</h3>
+<p class="meal-time">🍳 早餐 ~500kcal</p>
+<p class="meal-item">燕麦50g + <span class="recipe-chip" data-recipe="boiled-egg">水煮蛋</span>×3（1蛋黄3蛋白）+ 牛奶250ml</p>
+<p class="meal-time" style="margin-top:8px">🍚 午餐 ~650kcal</p>
+<p class="meal-item">米饭150g + <span class="recipe-chip" data-recipe="steamed-fish">清蒸巴沙鱼</span>150g + <span class="recipe-chip" data-recipe="stir-fry-broccoli">炒西兰花</span>200g</p>
+<p class="meal-time" style="margin-top:8px">🍌 加餐 ~200kcal</p>
+<p class="meal-item">希腊酸奶150g + 蓝莓/草莓（如有）</p>
+<p class="meal-time" style="margin-top:8px">🥗 晚餐 ~550kcal</p>
+<p class="meal-item">红薯150g + <span class="recipe-chip" data-recipe="tofu-salad">凉拌豆腐</span>200g + 黄瓜1根</p>
+</div></div>
+
+<!-- Day 4 -->
+<div class="panel" data-day="4">
+<div class="card" data-card="training"><h3><span class="dot strength"></span>上肢力量<span class="kcal-badge">~50min</span></h3>
+<table>
+<tr><th>动作</th><th>组×次</th><th>要点</th></tr>
+<tr><td>宽距俯卧撑</td><td>4×12-15</td><td>比D1多做一个</td></tr>
+<tr><td>钻石俯卧撑</td><td>3×8-12</td><td>控制节奏</td></tr>
+<tr><td>哑铃俯身划船</td><td>4×12/侧</td><td></td></tr>
+<tr><td>哑铃推举</td><td>4×10-12</td><td>略加重或+1次</td></tr>
+<tr><td>哑铃弯举</td><td>3×12</td><td>离心慢放3秒</td></tr>
+<tr><td>凳上臂屈伸</td><td>3×力竭</td><td>争取多做一个</td></tr>
+<tr><td>反向划船</td><td>3×8-10</td><td></td></tr>
+</table>
+<div class="tip"><strong>渐进超负荷：</strong>每次训练比上一次略多一点。+1次或+0.5kg都是进步。</div></div>
+<div class="card" data-card="diet"><h3>🍽 三餐 — 同D1</h3>
+<p class="meal-time">🍳 早</p><p class="meal-item">燕麦+<span class="recipe-chip" data-recipe="boiled-egg">蛋</span>+奶+小番茄</p>
+<p class="meal-time" style="margin-top:8px">🍚 午</p><p class="meal-item">米饭+<span class="recipe-chip" data-recipe="chicken-breast">鸡胸</span>+<span class="recipe-chip" data-recipe="stir-fry-veg">青菜</span></p>
+<p class="meal-time" style="margin-top:8px">🍌 加</p><p class="meal-item">酸奶+香蕉</p>
+<p class="meal-time" style="margin-top:8px">🥗 晚</p><p class="meal-item">红薯+<span class="recipe-chip" data-recipe="shrimp-broccoli">虾仁+西兰花</span></p>
+</div></div>
+
+<!-- Day 5 -->
+<div class="panel" data-day="5">
+<div class="card" data-card="training"><h3><span class="dot leg"></span>下肢+核心<span class="kcal-badge">~55min</span></h3>
+<table>
+<tr><th>动作</th><th>组×次</th><th>要点</th></tr>
+<tr><td>保加利亚分腿蹲</td><td>4×10/侧</td><td>持哑铃加重</td></tr>
+<tr><td>高脚杯深蹲</td><td>4×15</td><td>略加重</td></tr>
+<tr><td>罗马尼亚硬拉</td><td>4×12</td><td></td></tr>
+<tr><td>弓步行走</td><td>3×20步</td><td>持哑铃</td></tr>
+<tr><td>单腿提踵</td><td>3×20/侧</td><td></td></tr>
+<tr><td>平板支撑</td><td>3×55秒</td><td>比D2多5秒</td></tr>
+<tr><td>悬垂/仰卧举腿</td><td>3×12-15</td><td>慢放</td></tr>
+</table></div>
+<div class="card" data-card="diet"><h3>🍽 三餐 — 同D2</h3>
+<p class="meal-time">🍳 早</p><p class="meal-item">面包+<span class="recipe-chip" data-recipe="boiled-egg">蛋</span>+豆浆</p>
+<p class="meal-time" style="margin-top:8px">🍚 午</p><p class="meal-item">杂粮饭+<span class="recipe-chip" data-recipe="beef-stir-fry">牛肉</span>+<span class="recipe-chip" data-recipe="boiled-spinach">菠菜</span></p>
+<p class="meal-time" style="margin-top:8px">🍌 加</p><p class="meal-item">酸奶+香蕉</p>
+<p class="meal-time" style="margin-top:8px">🥗 晚</p><p class="meal-item">杂粮饭+<span class="recipe-chip" data-recipe="steamed-drumstick">鸡腿</span>+<span class="recipe-chip" data-recipe="lettuce-salad">生菜</span></p>
+</div></div>
+
+<!-- Day 6 -->
+<div class="panel" data-day="6">
+<div class="card" data-card="training"><h3><span class="dot hiit"></span>全身HIIT<span class="kcal-badge">~30min</span></h3>
+<p style="font-size:.72rem;margin-bottom:10px">每动作<strong>40秒</strong>→休<strong>20秒</strong>→6动作为1轮→<strong>4轮</strong>（轮间休2分）</p>
+<ol class="hiit-list">
+<li><span class="num">1</span>波比跳</li>
+<li><span class="num">2</span>哑铃深蹲推举</li>
+<li><span class="num">3</span>登山者</li>
+<li><span class="num">4</span>哑铃摆荡（双手持一只哑铃）</li>
+<li><span class="num">5</span>俯身开合跳</li>
+<li><span class="num">6</span>高抬腿冲刺</li>
+</ol>
+<div class="tip"><strong>HIIT日不额外加有氧。</strong>30分钟高质量完成就到位了。</div></div>
+<div class="card" data-card="diet"><h3>🍽 三餐 — 同D3</h3>
+<p class="meal-time">🍳 早</p><p class="meal-item">燕麦+<span class="recipe-chip" data-recipe="boiled-egg">蛋</span>+奶</p>
+<p class="meal-time" style="margin-top:8px">🍚 午</p><p class="meal-item">米饭+<span class="recipe-chip" data-recipe="steamed-fish">鱼</span>+<span class="recipe-chip" data-recipe="stir-fry-broccoli">西兰花</span></p>
+<p class="meal-time" style="margin-top:8px">🍌 加</p><p class="meal-item">酸奶</p>
+<p class="meal-time" style="margin-top:8px">🥗 晚</p><p class="meal-item">红薯+<span class="recipe-chip" data-recipe="tofu-salad">豆腐</span>+黄瓜</p>
+</div>
+<div class="card" style="background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.2)"><h3 style="font-size:.78rem">🍕 今日自由餐</h3><p style="font-size:.7rem;color:var(--muted)">HIIT日代谢高，自由餐放今天。不暴食即可。</p></div>
+</div>
+
+<!-- Day 7 -->
+<div class="panel" data-day="7">
+<div class="card" data-card="training"><h3><span class="dot rest"></span>完全休息日</h3>
+<p style="font-size:.76rem">不训练。可散步，别久坐不动。今天身体在修复生长。</p>
+<div class="tip"><strong>两件事：</strong>① 明早晨起空腹称重记录；② 回顾本周训练，标记进步点。</div></div>
+<div class="card" data-card="diet"><h3>🍽 三餐 — 同D3</h3>
+<p class="meal-time">🍳 早</p><p class="meal-item">燕麦+<span class="recipe-chip" data-recipe="boiled-egg">蛋</span>+奶</p>
+<p class="meal-time" style="margin-top:8px">🍚 午</p><p class="meal-item">米饭+<span class="recipe-chip" data-recipe="steamed-fish">鱼</span>+<span class="recipe-chip" data-recipe="stir-fry-broccoli">西兰花</span></p>
+<p class="meal-time" style="margin-top:8px">🍌 加</p><p class="meal-item">酸奶</p>
+<p class="meal-time" style="margin-top:8px">🥗 晚</p><p class="meal-item">红薯+<span class="recipe-chip" data-recipe="tofu-salad">豆腐</span>+黄瓜</p>
+</div></div>
+
+<!-- Overview -->
+<div class="panel" data-day="0">
+<div class="card"><h3>📋 7日循环速览</h3>
+<table style="font-size:.68rem">
+<tr><th></th><th>训练</th><th>早餐</th><th>午餐</th><th>加餐</th><th>晚餐</th></tr>
+<tr><td>D1</td><td>上肢力量</td><td>燕麦+蛋+奶</td><td>鸡胸+米饭+青菜</td><td>酸奶+香蕉</td><td>红薯+虾仁+西兰花</td></tr>
+<tr><td>D2</td><td>下肢+核心</td><td>面包+蛋+豆浆</td><td>牛肉+杂粮饭+菠菜</td><td>酸奶+香蕉</td><td>杂粮饭+鸡腿+生菜</td></tr>
+<tr><td>D3</td><td>休息/有氧</td><td>燕麦+蛋+奶</td><td>鱼+米饭+西兰花</td><td>酸奶</td><td>红薯+豆腐+黄瓜</td></tr>
+<tr><td>D4</td><td>上肢力量</td><td colspan="4" style="color:var(--muted)">同D1 — 训练比D1多做一个</td></tr>
+<tr><td>D5</td><td>下肢+核心</td><td colspan="4" style="color:var(--muted)">同D2 — 持哑铃加重</td></tr>
+<tr><td>D6</td><td>全身HIIT</td><td colspan="4" style="color:var(--muted)">同D3 + 🍕自由餐</td></tr>
+<tr><td>D7</td><td>完全休息</td><td colspan="4" style="color:var(--muted)">同D3 — 称重日</td></tr>
+</table>
+<div class="macro-row" style="margin-top:10px"><span style="font-size:.66rem">日均</span><span class="macro p">蛋白145g</span><span class="macro c">碳水220g</span><span class="macro f">脂肪50g</span><span style="font-size:.64rem;color:var(--muted);margin-left:auto">≈2100kcal</span></div>
+</div></div>
+
+</div><!-- .content -->
+
+<div class="bottom-bar" id="bottomBar">
+<button class="bottom-btn active" data-nav="today"><span class="bb-icon">📅</span>今天</button>
+<button class="bottom-btn" data-nav="training"><span class="bb-icon">🏋️</span>训练</button>
+<button class="bottom-btn" data-nav="diet"><span class="bb-icon">🍽</span>饮食</button>
+<button class="bottom-btn" data-nav="overview"><span class="bb-icon">📋</span>总览</button>
+</div>
+
+<div class="modal-overlay" id="recipeModal"><div class="modal" id="recipeContent"></div></div>
+
+<div class="settings-modal" id="settingsModal">
+<div class="settings-card">
+<h2>设置循环起始日</h2>
+<label>选择你的 Day 1 对应日期</label>
+<input type="date" id="startDateInput">
+<p style="font-size:.65rem;color:var(--muted);margin-bottom:14px">之后每7天自动循环。中途中断训练想重新开始，只需改为恢复训练的日期。</p>
+<div class="btn-row">
+<button class="btn secondary" onclick="closeSettings()">取消</button>
+<button class="btn primary" onclick="saveSettings()">确认</button>
+</div></div></div>
+<script>
+var RECIPES={"boiled-egg": {"name": "水煮蛋", "time": "10分钟", "ingredients": ["鸡蛋 3个", "冷水 适量", "盐 少许（防裂）"], "steps": ["鸡蛋冷水下锅，水要没过鸡蛋", "水中加少许盐，可防止蛋壳破裂", "大火烧开后转中火，计时6-7分钟（全熟）", "捞出立刻浸入冷水，泡1分钟", "剥壳，去2个蛋黄只留蛋白"], "tip": "6分钟=溏心，7分钟=全熟。冷水浸泡是关键，热胀冷缩后蛋壳一碰就掉。"}, "chicken-breast": {"name": "盐水鸡胸肉", "time": "15分钟", "ingredients": ["鸡胸肉 150g", "姜 2片", "料酒 1勺", "生抽 适量", "黑胡椒 少许"], "steps": ["鸡胸肉洗净，用刀背轻拍几下使厚度均匀", "锅中加冷水、姜片、料酒，放入鸡胸肉", "大火烧开后转中小火，保持微沸煮8-10分钟", "关火盖上锅盖焖3分钟（利用余温保证嫩度）", "捞出放凉3-5分钟，手撕成条或切片", "淋少许生抽、撒黑胡椒即可"], "tip": "千万不要大火猛煮！中小火微沸是关键。煮好别立刻切，等几分钟让肉汁回流。"}, "stir-fry-veg": {"name": "炒青菜", "time": "5分钟", "ingredients": ["任意绿叶菜 200g", "蒜 2瓣", "食用油 半汤匙（约5g）", "盐 少许"], "steps": ["青菜洗净沥干", "蒜切片", "不粘锅大火烧热放油下蒜片爆香", "放入青菜快速翻炒约1-2分钟", "菜叶变软颜色变深时撒少许盐", "再翻炒几下立刻出锅"], "tip": "全程大火快炒，1-2分钟搞定。炒久了出水变黄。不粘锅可以做到极少油。"}, "shrimp-broccoli": {"name": "虾仁西兰花", "time": "10分钟", "ingredients": ["虾仁 150g", "西兰花 200g", "姜 2片", "生抽 1勺", "醋 半勺"], "steps": ["西兰花掰小朵淡盐水泡5分钟冲洗", "锅中加水姜片烧开", "水开后放西兰花焯水2分钟", "捞出西兰花同一锅水放虾仁", "虾仁变红卷曲立刻捞出", "装盘淋生抽+醋酱汁"], "tip": "西兰花先焯虾仁后焯一锅水搞定。虾仁变红就捞煮过头像橡皮。"}, "beef-stir-fry": {"name": "少油快炒牛肉", "time": "12分钟", "ingredients": ["瘦牛肉 120g", "生抽 1勺", "料酒 半勺", "淀粉 半勺", "青椒 半个", "食用油 半汤匙"], "steps": ["牛肉逆纹切薄片", "加生抽料酒淀粉抓匀腌5分钟", "不粘锅大火烧热放油", "油热下牛肉快速滑炒变色盛出", "锅中余油炒青椒至断生", "倒回牛肉翻炒出锅"], "tip": "牛肉逆纹切才嫩。腌肉加淀粉锁水分。牛肉变色就出锅。"}, "boiled-spinach": {"name": "水煮菠菜", "time": "5分钟", "ingredients": ["菠菜 200g", "蒜 1瓣", "生抽 半勺"], "steps": ["菠菜去根洗净", "锅中水烧开", "放菠菜焯水30-40秒变软捞出", "过冷开水保持翠绿", "挤掉多余水分切段", "蒜末加生抽拌匀淋上"], "tip": "菠菜含草酸一定要焯水！30秒即可烫过头就烂了。"}, "steamed-drumstick": {"name": "蒸鸡腿（去皮）", "time": "25分钟", "ingredients": ["鸡腿 1个", "姜 3片", "料酒 1勺", "生抽 适量", "葱 1段"], "steps": ["鸡腿洗净表面划两刀", "抹少许料酒生抽放姜片葱段", "蒸锅水开后放入中火蒸20分钟", "筷子戳最厚处无血水即熟", "取出放凉剥掉鸡皮", "手撕成条蘸生抽吃"], "tip": "蒸比煮更保留鲜味。鸡皮一定要去掉大部分脂肪都在皮上。"}, "lettuce-salad": {"name": "凉拌生菜", "time": "3分钟", "ingredients": ["生菜 200g", "生抽 1勺", "醋 1勺", "蒜 1瓣"], "steps": ["生菜洗净手撕成大片", "沥干水分", "调酱汁:生抽+醋+蒜末搅匀", "上桌前淋酱汁拌匀"], "tip": "生菜手撕比刀切好吃。酱汁上桌前再淋提前拌会出水变软。"}, "steamed-fish": {"name": "清蒸巴沙鱼", "time": "12分钟", "ingredients": ["巴沙鱼柳 150g", "姜 3片", "葱 1段", "蒸鱼豉油 1勺", "料酒 半勺"], "steps": ["鱼柳解冻用厨房纸吸干水分", "盘中铺姜片放鱼柳淋料酒", "蒸锅水开大火蒸8分钟", "倒掉盘中蒸出的腥水", "撒葱丝淋蒸鱼豉油"], "tip": "蒸之前一定用厨房纸吸干水分。蒸出的水一定倒掉那是腥味来源。"}, "stir-fry-broccoli": {"name": "炒西兰花", "time": "8分钟", "ingredients": ["西兰花 200g", "蒜 2瓣", "食用油 半汤匙", "盐 少许"], "steps": ["西兰花掰小朵淡盐水泡5分钟", "锅中水开焯水1分钟捞出", "蒜切片不粘锅放油烧热", "下蒜片爆香放西兰花翻炒", "加少许盐和生抽调味", "翻炒均匀出锅"], "tip": "先焯水再炒保持翠绿且少用油。焯水控制1分钟以内。"}, "tofu-salad": {"name": "凉拌豆腐", "time": "5分钟", "ingredients": ["嫩豆腐 200g（一盒）", "生抽 1勺", "醋 半勺", "小葱 少许"], "steps": ["豆腐倒扣在盘中", "锅中水开连盘蒸2分钟或微波1分钟", "取出倒掉盘中渗出的水", "淋生抽+醋", "撒葱花"], "tip": "豆腐稍加热口感更好去豆腥味。内酯豆腐热量低不用额外用油。"}};
+var K="fitness_cycle_start";
+function G(){var s=localStorage.getItem(K);if(s){var nd=new Date(s);nd.setHours(0,0,0,0);return nd}var d=new Date();d.setHours(0,0,0,0);localStorage.setItem(K,DF(d));return d}
+function S(v){localStorage.setItem(K,v)}
+function DF(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function DC(d){return (d.getMonth()+1)+"/"+d.getDate()}
+function CD(dt){var s=G();var df=Math.floor((dt.getTime()-s.getTime())/86400000);if(df<0)df=0;return(df%7)+1}
+function TD(){var d=new Date();d.setHours(0,0,0,0);return d}
+var SD=null,CDN=null,CT=document.getElementById("content");
+function BCS(sd){var st=document.getElementById("calStrip"),td=TD(),h="";
+for(var i=-3;i<=3;i++){var d=new Date(td);d.setDate(d.getDate()+i);var cd=CD(d),cl="cal-day";
+if(d.getTime()===td.getTime())cl+=" today";
+if(sd&&d.getTime()===sd.getTime())cl+=" active";
+h+='<div class="'+cl+'" data-date="'+DF(d)+'" onclick="SL(\''+DF(d)+'\')"><span class="cd-date">'+DC(d)+'</span><span class="cd-cycle">Day '+cd+'</span></div>'}
+st.innerHTML=h}
+function SL(ds){SD=new Date(ds+"T00:00:00");var cd=CD(SD);SW(cd,true);BCS(SD);document.getElementById("dateBadge").textContent=DC(SD)+" · Day "+cd}
+function GT(){var t=TD();SD=t;var cd=CD(t);SW(cd,true);BCS(t);document.getElementById("dateBadge").textContent=DC(t)+" · Day "+cd}
+function SW(day,st){if(CDN===day){CT.scrollTop=0;return}CDN=day;
+document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("active",t.dataset.day===String(day))});
+document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("active",p.dataset.day===String(day))});
+if(st){var tb=document.querySelector('.tab[data-day="'+day+'"]');if(tb)tb.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})}
+CT.scrollTop=0;UBB(day);IC()}
+function UBB(day){document.querySelectorAll(".bottom-btn").forEach(function(b){b.classList.remove("active")});
+if(day===0){document.querySelector('.bottom-btn[data-nav="overview"]').classList.add("active")}
+else{var td=CD(TD());if(day===td)document.querySelector('.bottom-btn[data-nav="today"]').classList.add("active")}}
+
+document.querySelectorAll(".bottom-btn").forEach(function(b){
+b.addEventListener("click",function(e){e.preventDefault();
+document.querySelectorAll(".bottom-btn").forEach(function(x){x.classList.remove("active")});b.classList.add("active");
+var n=b.dataset.nav;
+if(n==="today"){GT()}
+else if(n==="overview"){SD=null;SW(0,true);BCS(TD());document.getElementById("dateBadge").textContent="循环总览"}
+else if(n==="training"){var p=document.querySelector(".panel.active");if(p){var c=p.querySelector('[data-card="training"]');if(c)c.scrollIntoView({behavior:"smooth",block:"start"})}}
+else if(n==="diet"){var p=document.querySelector(".panel.active");if(p){var c=p.querySelector('[data-card="diet"]');if(c)c.scrollIntoView({behavior:"smooth",block:"start"})}}
+})});
+
+document.querySelectorAll(".tab").forEach(function(t){
+t.addEventListener("click",function(){
+var day=parseInt(t.dataset.day),td=TD(),tcd=CD(td);
+var off=day-tcd;if(off<-3)off+=7;if(off>3)off-=7;
+var d=new Date(td);d.setDate(d.getDate()+off);SD=d;
+SW(day,false);BCS(SD);document.getElementById("dateBadge").textContent=DC(d)+" · Day "+day})});
+
+var tSX=0,tSY=0;
+CT.addEventListener("touchstart",function(e){tSX=e.touches[0].clientX;tSY=e.touches[0].clientY},{passive:true});
+CT.addEventListener("touchend",function(e){
+var dx=e.changedTouches[0].clientX-tSX,dy=e.changedTouches[0].clientY-tSY;
+if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;
+var d=CDN||CD(TD());if(d===0)d=CD(TD());
+if(dx<0&&d<7){if(SD){var nd=new Date(SD);nd.setDate(nd.getDate()+1);SD=nd}SW(d+1,true);if(SD){BCS(SD);document.getElementById("dateBadge").textContent=DC(SD)+" · Day "+(d+1)}}
+if(dx>0&&d>1){if(SD){var pd=new Date(SD);pd.setDate(pd.getDate()-1);SD=pd}SW(d-1,true);if(SD){BCS(SD);document.getElementById("dateBadge").textContent=DC(SD)+" · Day "+(d-1)}}});
+
+document.addEventListener("click",function(e){
+var chip=e.target.closest(".recipe-chip");if(!chip)return;
+var r=RECIPES[chip.dataset.recipe];if(!r)return;
+var ih=r.ingredients.map(function(i){return '<span class="ing-tag">'+i+'</span>'}).join("");
+var sh=r.steps.map(function(s){return "<li>"+s+"</li>"}).join("");
+document.getElementById("recipeContent").innerHTML='<button class="modal-close" onclick="closeRecipe()">✕</button><h2>'+r.name+'</h2><p class="modal-time">⏱ '+r.time+'</p><h4>食材</h4><div class="ingredient-list">'+ih+'</div><h4>步骤</h4><ol>'+sh+'</ol>'+(r.tip?'<div class="recipe-tip">💡 '+r.tip+'</div>':"");
+document.getElementById("recipeModal").classList.add("show");document.body.style.overflow="hidden"});
+
+function closeRecipe(){document.getElementById("recipeModal").classList.remove("show");document.body.style.overflow=""}
+document.getElementById("recipeModal").addEventListener("click",function(e){if(e.target===this)closeRecipe()});
+
+function openSettings(){document.getElementById("startDateInput").value=DF(G());document.getElementById("settingsModal").classList.add("show")}
+function closeSettings(){document.getElementById("settingsModal").classList.remove("show")}
+function saveSettings(){var v=document.getElementById("startDateInput").value;if(!v)return;S(v);closeSettings();GT()}
+document.getElementById("settingsModal").addEventListener("click",function(e){if(e.target===this)closeSettings()});
+
+
+function IC(){
+var p=document.querySelector(".panel.active");if(!p)return;
+var rows=p.querySelectorAll('[data-card="training"] tr'),idx=0;
+rows.forEach(function(tr){
+if(tr.querySelector("th")||tr.querySelector(".chk-col"))return;
+var td=tr.insertCell(0);td.className="chk-col chk";td.textContent="○";td.setAttribute("data-ci","e"+idx);idx++});
+var meals=p.querySelectorAll('[data-card="diet"] .meal-time'),mi=0;
+meals.forEach(function(m){
+if(m.querySelector(".chk"))return;
+var chk=document.createElement("span");chk.className="chk";chk.textContent="○ ";chk.setAttribute("data-ci","m"+mi);
+m.insertBefore(chk,m.firstChild);mi++});
+RC()}
+function RC(){
+var dk=CK();var all=document.querySelectorAll(".chk");
+all.forEach(function(c){
+var id=c.getAttribute("data-ci");if(!id)return;
+c.classList.toggle("done",dk.indexOf(id)>=0);c.textContent=dk.indexOf(id)>=0?"●":"○ "});
+UP()}
+function CK(){var dk=DK();var s=localStorage.getItem(dk);return s?JSON.parse(s):[]}
+function SK(arr){localStorage.setItem(DK(),JSON.stringify(arr))}
+function DK(){var sd=SD||TD();return "fc_"+DF(sd)}
+function UP(){
+var p=document.querySelector(".panel.active");if(!p)return;
+var all=p.querySelectorAll(".chk"),done=0,total=0;
+all.forEach(function(c){total++;if(c.classList.contains("done"))done++});
+var pf=document.getElementById("progressFill");if(pf)pf.style.width=total?Math.round(done/total*100)+"%":"0%"}
+document.getElementById("content").addEventListener("click",function(e){
+var chk=e.target.closest(".chk");if(!chk)return;
+var id=chk.getAttribute("data-ci");if(!id)return;
+var dk=DK(),arr=CK(),idx=arr.indexOf(id);
+if(idx>=0){arr.splice(idx,1)}else{arr.push(id)}
+SK(arr);RC()});
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js')}
+(function init(){
+if(window.navigator.standalone||window.matchMedia('(display-mode:standalone)').matches){
+document.querySelector('.header').style.paddingTop='94px';
+}
+var t=TD();SD=t;var cd=CD(t);SW(cd,true);BCS(t);document.getElementById("dateBadge").textContent=DC(t)+"  · Day "+cd})();
+</script>
+</body></html>
